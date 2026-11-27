@@ -48,7 +48,7 @@ The gameplay has been tested in the browser at a MacBook-sized viewport, includi
 - The streets, building footprints, and route use real map data. The modeled elevations, façade details, furnishings, and accessible interiors are approximate.
 - The playable area covers the main campus block and its immediate surroundings. You can enter the main passage and Audimax. Other buildings serve as exterior landmarks.
 - The Audimax is a compressed interpretation with tiered seating and a walkable stage. Planting uses baked tree images, and the student’s movement is procedurally articulated.
-- City ambience is synthesized. The streets have parked bicycles and static urban details. Graphics and audio preferences persist in the browser. Mission progress resets when you refresh.
+- City ambience is synthesized. Pedestrians walk along Arcisstraße, around the courtyard, and through the Audimax foyer. They yield to the player and other pedestrians. Graphics and audio preferences persist in the browser. Mission progress resets when you refresh.
 - This is an independent campus game.
 
 ## Sources and licenses

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {createCampus} from './world.js';
 import {createStudent,createBicycle} from './student.js';
 import {createInterior} from './interior.js';
+import {createPedestrians} from './pedestrians.js';
 import {blocked,duration,stages} from './simulation.js';
 import {createAudio} from './audio.js';
 import {createMaps,drawCompass} from './map.js';
@@ -12,7 +13,7 @@ const damp=T.MathUtils.damp, clamp=T.MathUtils.clamp;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const angleDiff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const formatTime=(time)=>[Math.floor(Math.ceil(time)/60),Math.ceil(time)%60].map(n=>String(n).padStart(2,'0')).join(':');
-const options={low:{cap:1,scale:.84,shadow:0,far:225},balanced:{cap:1.35,scale:1,shadow:1024,far:330},high:{cap:1.8,scale:1,shadow:2048,far:460}};
+const options={low:{cap:1,scale:.84,shadow:0,far:225,crowd:58},balanced:{cap:1.35,scale:1,shadow:1024,far:330,crowd:88},high:{cap:1.8,scale:1,shadow:2048,far:460,crowd:115}};
 const initial={x:-7.7,z:57.5,yaw:.21},bikeStart={x:-5.8,z:56.4,yaw:.05};
 const relevant=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','KeyZ','KeyE','KeyF','KeyR','KeyB','KeyH','KeyM','Escape','ShiftLeft','ShiftRight','AltLeft','AltRight']);
 
@@ -62,6 +63,10 @@ async function main(){
   const contact=new T.Mesh(shadowGeo,new T.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));
   contact.rotation.x=-Math.PI/2;contact.scale.set(1.37,1.38,1);
   const bikeContact=contact.clone();bikeContact.scale.set(1.17,2.6,1);outside.add(contact,bikeContact);
+  const pedestrianShadow=contact.material.clone();
+  const streetPedestrians=createPedestrians(campus,pedestrianShadow);
+  const foyerPedestrians=createPedestrians(interior,pedestrianShadow,true);
+  outside.add(streetPedestrians.group);inside.add(foyerPedestrians.group);
   const camera=new T.PerspectiveCamera(62,1,.075,350);
   const maps=createMaps(campus.data,interior),audio=createAudio(),game=byId('game');
   const p={...initial,y:0,vy:0,face:initial.yaw,phase:0,vx:0,vz:0,bikeSpeed:0,stamina:1,gait:'idle'};
@@ -432,6 +437,8 @@ async function main(){
     contact.position.set(p.x,ground+.017,p.z);contact.visible=!bike.occupied;
     contact.material.opacity=clamp(1-(p.y-ground)*.70,.28,1);
     bikeContact.position.set(bike.x,.056,bike.z);bikeContact.rotation.set(-Math.PI/2,0,-bike.yaw);
+    const pedestrians=indoor?foyerPedestrians:streetPedestrians;
+    pedestrians.update(panel?0:dt,p,indoor?null:bike,options[preset].crowd);
     audio.update(indoor);updateCamera(dt);
     renderer.render(indoor?inside:outside,camera);updateHUD(dt);
     requestAnimationFrame(frame);
